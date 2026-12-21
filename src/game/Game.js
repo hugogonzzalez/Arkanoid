@@ -135,9 +135,18 @@ export default class Game {
         this.paddle.keys.left = true;
         this.paddle.useMouse = false;
         break;
-      // TODO (paso 2.6): flecha derecha, 'd' y 'D'. Igual que la izquierda.
-      // TODO (paso 2.7): barra espaciadora (' '): llama a event.preventDefault()
-      //   para que la página no haga scroll, y después a this.launchBall().
+      // Paso 2.6: flecha derecha, d y D
+      case 'ArrowRight':
+      case 'd':
+      case 'D':
+        this.paddle.keys.right = true;
+        this.paddle.useMouse = false;
+        break;
+      // Paso 2.7: espacio lanza la pelota (sin que la página haga scroll)
+      case ' ':
+        event.preventDefault();
+        this.launchBall();
+        break;
     }
   }
 
@@ -147,8 +156,19 @@ export default class Game {
    * @param {KeyboardEvent} event
    */
   handleKeyUp(event) {
-    // TODO (paso 2.8): con un switch como el de handleKeyDown, pon a false
-    //   keys.left o keys.right según la tecla que se haya soltado.
+    // Paso 2.8: al soltar, deja de moverse hacia ese lado
+    switch (event.key) {
+      case 'ArrowLeft':
+      case 'a':
+      case 'A':
+        this.paddle.keys.left = false;
+        break;
+      case 'ArrowRight':
+      case 'd':
+      case 'D':
+        this.paddle.keys.right = false;
+        break;
+    }
   }
 
   /** Lanza la pelota si está esperando. */

@@ -53,21 +53,25 @@ export default class Paddle {
    * Mueve la paleta en cada fotograma.
    */
   update() {
-    // TODO (paso 2.1): si this.useMouse es true, acércate a this.targetX
-    //   avanzando un 20 % de la distancia que falta:
-    //   x = x + (targetX - x) * 0.2        (movimiento suave o "lerp")
-    // TODO (paso 2.2): si no, con el teclado: si keys.left está pulsada, resta
-    //   this.speed a x; si keys.right está pulsada, súmalo.
-    // TODO (paso 2.3): termina siempre llamando a this.clampPosition()
+    if (this.useMouse) {
+      // Paso 2.1: con ratón avanza un 20 % de lo que le falta (movimiento suave)
+      this.x = this.x + (this.targetX - this.x) * 0.2;
+    } else {
+      // Paso 2.2: con teclado avanza `speed` píxeles hacia el lado pulsado
+      if (this.keys.left) this.x -= this.speed;
+      if (this.keys.right) this.x += this.speed;
+    }
+
+    // Paso 2.3: que nunca se salga
+    this.clampPosition();
   }
 
   /**
    * Impide que la paleta se salga por la izquierda o por la derecha.
    */
   clampPosition() {
-    // TODO (paso 2.4): x nunca puede ser menor que 0
-    //   ni mayor que CANVAS_WIDTH - this.width.
-    //   Pista: se puede hacer en una línea con Math.max y Math.min.
+    // Paso 2.4: entre 0 y CANVAS_WIDTH - ancho
+    this.x = Math.max(0, Math.min(this.x, CANVAS_WIDTH - this.width));
   }
 
   /**
@@ -77,8 +81,9 @@ export default class Paddle {
    * @param {number} mouseX - Posición X del ratón dentro del canvas
    */
   handleMouseMove(mouseX) {
-    // TODO (paso 2.5): activa el modo ratón (useMouse) y guarda en targetX
-    //   la posición que deja el CENTRO de la paleta bajo el cursor.
+    // Paso 2.5: el centro de la paleta queda bajo el cursor
+    this.useMouse = true;
+    this.targetX = mouseX - this.width / 2;
   }
 
   /**
