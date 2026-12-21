@@ -232,11 +232,12 @@ export default class Game {
       return;
     }
 
-    // TODO (paso 5.10): comprueba el rebote con la paleta
-    //   (CollisionDetector.checkPaddleCollision).
-    // TODO (paso 5.11): comprueba el choque con los ladrillos activos
-    //   (CollisionDetector.checkBrickCollisions con this.level.getActiveBricks()).
-    //   Si devuelve algo, pásaselo a this.handleBrickHit().
+    // Paso 5.10: rebote en la paleta
+    CollisionDetector.checkPaddleCollision(this.ball, this.paddle);
+
+    // Paso 5.11: choque con los ladrillos que quedan
+    const hit = CollisionDetector.checkBrickCollisions(this.ball, this.level.getActiveBricks());
+    if (hit) this.handleBrickHit(hit);
   }
 
   /**
@@ -245,18 +246,25 @@ export default class Game {
    * @param {{brick: import('./Brick.js').default, points: number}} hit
    */
   handleBrickHit({ brick, points }) {
-    // TODO (paso 5.12): suma los puntos a this.score y avisa a Vue con
-    //   this.callbacks.onScoreUpdate(this.score).
+    // Paso 5.12: sumar puntos y avisar a Vue
+    this.score += points;
+    this.callbacks.onScoreUpdate(this.score);
 
     // TODO (paso 6.5): añade a this.particles las partículas que crea
     //   CollisionDetector.createParticles en el centro del ladrillo, con su color.
     //   Pista: push(...array) añade todos los elementos de un array.
 
-    // TODO (paso 5.13): apunta la destrucción con this.level.registerDestruction().
-    //   Si el nivel no se ha completado, sal.
-    // TODO (paso 5.14): si era el último nivel (levelNumber >= MAX_LEVELS):
-    //   estado 'finished' y this.callbacks.onVictory().
-    //   Si no: estado 'levelTransition' y transitionTimer = LEVEL_TRANSITION_FRAMES.
+    // Paso 5.13: si todavía quedan ladrillos, no pasa nada más
+    if (!this.level.registerDestruction()) return;
+
+    // Paso 5.14: nivel completado → victoria o siguiente nivel
+    if (this.levelNumber >= MAX_LEVELS) {
+      this.state = 'finished';
+      this.callbacks.onVictory();
+    } else {
+      this.state = 'levelTransition';
+      this.transitionTimer = LEVEL_TRANSITION_FRAMES;
+    }
   }
 
   /**
