@@ -173,11 +173,14 @@ export default class Game {
    * refresco de pantalla (unas 60 veces por segundo).
    */
   gameLoop() {
-    // TODO (paso 1.1): llama primero a this.update() y después a this.draw().
-    // TODO (paso 1.2): si el estado no es 'finished', pide el siguiente fotograma
-    //   y guarda su identificador (lo necesita destroy() para pararlo):
-    //   this.animationId = requestAnimationFrame(() => this.gameLoop());
-    //   ¿Por qué una función flecha y no requestAnimationFrame(this.gameLoop)?
+    // Paso 1.1: primero se mueve todo y después se dibuja
+    this.update();
+    this.draw();
+
+    // Paso 1.2: se pide el siguiente fotograma (la flecha mantiene el `this`)
+    if (this.state !== 'finished') {
+      this.animationId = requestAnimationFrame(() => this.gameLoop());
+    }
   }
 
   /**
