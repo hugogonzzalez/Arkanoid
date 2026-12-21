@@ -133,10 +133,15 @@ export default class CollisionDetector {
    * @returns {Array<Object>}
    */
   static updateParticles(particles) {
-    // TODO (paso 6.1): para cada partícula: suma dx a x y dy a y,
-    //   añade 0.1 a dy (gravedad) y resta 1 a life.
-    // TODO (paso 6.2): devuelve solo las que tienen life > 0 (filter).
-    return particles; // ← bórralo
+    // Paso 6.1: mover, gravedad y restar vida
+    particles.forEach((p) => {
+      p.x += p.dx;
+      p.y += p.dy;
+      p.dy += 0.1;
+      p.life--;
+    });
+    // Paso 6.2: solo las que siguen vivas
+    return particles.filter((p) => p.life > 0);
   }
 
   /**
@@ -146,9 +151,15 @@ export default class CollisionDetector {
    * @param {CanvasRenderingContext2D} ctx
    */
   static drawParticles(particles, ctx) {
-    // TODO (paso 6.3): para cada partícula, entre ctx.save() y ctx.restore():
-    //   - globalAlpha = vida que le queda / PARTICLE_LIFETIME
-    //   - fillStyle = su color
-    //   - un círculo con beginPath(), arc(x, y, radius, 0, 2π) y fill()
+    // Paso 6.3: cada partícula es un círculo que se va volviendo transparente
+    particles.forEach((p) => {
+      ctx.save();
+      ctx.globalAlpha = p.life / PARTICLE_LIFETIME;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
   }
 }

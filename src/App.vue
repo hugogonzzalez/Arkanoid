@@ -36,19 +36,26 @@
         @score-update="score = $event"
         @lives-update="lives = $event"
         @level-change="level = $event"
+        @game-over="gameState = 'gameover'"
+        @victory="gameState = 'victory'"
       />
-      <!-- TODO (paso 6.7): game-over cambia gameState a 'gameover'
-           y victory lo cambia a 'victory'. -->
     </div>
 
-    <!-- TODO (paso 6.8): pantalla 'gameover' (div con la clase gameover-screen):
-         título GAME OVER (gameover-title), puntuación final (gameover-score),
-         nivel alcanzado (gameover-level) y botón REINTENTAR (start-button)
-         que llama a startGame. -->
+    <!-- Paso 6.8: sin vidas -->
+    <div v-else-if="gameState === 'gameover'" class="gameover-screen">
+      <h2 class="gameover-title">GAME OVER</h2>
+      <p class="gameover-score">Puntuación final: {{ score }}</p>
+      <p class="gameover-level">Nivel alcanzado: {{ level }}</p>
+      <button class="start-button" @click="startGame">REINTENTAR</button>
+    </div>
 
-    <!-- TODO (paso 6.9): pantalla 'victory' (victory-screen): título ¡VICTORIA!,
-         puntuación final, texto «¡Has completado los N niveles!» con MAX_LEVELS
-         y botón JUGAR DE NUEVO. -->
+    <!-- Paso 6.9: todos los niveles superados -->
+    <div v-else-if="gameState === 'victory'" class="victory-screen">
+      <h2 class="victory-title">¡VICTORIA!</h2>
+      <p class="victory-score">Puntuación final: {{ score }}</p>
+      <p class="victory-text">¡Has completado los {{ MAX_LEVELS }} niveles!</p>
+      <button class="start-button" @click="startGame">JUGAR DE NUEVO</button>
+    </div>
   </div>
 </template>
 

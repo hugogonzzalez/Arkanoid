@@ -207,8 +207,8 @@ export default class Game {
    * Actualiza todo lo que se mueve. Aquí no se dibuja nada.
    */
   update() {
-    // TODO (paso 6.4): actualiza las partículas con CollisionDetector.updateParticles
-    //   y guarda en this.particles lo que devuelve.
+    // Paso 6.4: las partículas se mueven aunque la partida esté parada
+    this.particles = CollisionDetector.updateParticles(this.particles);
 
     if (this.state === 'levelTransition') {
       this.transitionTimer--;
@@ -250,9 +250,14 @@ export default class Game {
     this.score += points;
     this.callbacks.onScoreUpdate(this.score);
 
-    // TODO (paso 6.5): añade a this.particles las partículas que crea
-    //   CollisionDetector.createParticles en el centro del ladrillo, con su color.
-    //   Pista: push(...array) añade todos los elementos de un array.
+    // Paso 6.5: explosión de partículas en el centro del ladrillo
+    this.particles.push(
+      ...CollisionDetector.createParticles(
+        brick.x + brick.width / 2,
+        brick.y + brick.height / 2,
+        brick.color,
+      ),
+    );
 
     // Paso 5.13: si todavía quedan ladrillos, no pasa nada más
     if (!this.level.registerDestruction()) return;
@@ -302,8 +307,8 @@ export default class Game {
     this.drawBorder();
 
     this.level.draw(ctx);
-    // TODO (paso 6.6): dibuja las partículas con CollisionDetector.drawParticles
-    //   (después de los ladrillos y antes de la paleta).
+    // Paso 6.6: partículas encima de los ladrillos y debajo de la paleta
+    CollisionDetector.drawParticles(this.particles, ctx);
     this.paddle.draw(ctx);
     this.ball.draw(ctx);
 
