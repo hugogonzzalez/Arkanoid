@@ -58,12 +58,15 @@ export default class Ball {
    * Solo tiene efecto si la pelota está pegada a la paleta.
    */
   launch() {
-    // TODO (paso 3.1): si el estado no es 'attached', sal sin hacer nada.
-    // TODO (paso 3.2): cambia el estado a 'moving'.
-    // TODO (paso 3.3): calcula un ángulo aleatorio en radianes entre -π/12 y π/12:
-    //   const angle = (Math.random() - 0.5) * (Math.PI / 6);
-    // TODO (paso 3.4): descompón la rapidez en sus dos componentes:
-    //   dx = speed · sen(ángulo)     dy = −speed · cos(ángulo)   (negativo = sube)
+    // Paso 3.1: solo se lanza si está pegada
+    if (this.state !== 'attached') return;
+    // Paso 3.2
+    this.state = 'moving';
+    // Paso 3.3: ángulo aleatorio entre -15° y 15°
+    const angle = (Math.random() - 0.5) * (Math.PI / 6);
+    // Paso 3.4: velocidad en x y en y (dy negativo = sube)
+    this.dx = this.speed * Math.sin(angle);
+    this.dy = -this.speed * Math.cos(angle);
   }
 
   /**
@@ -79,7 +82,9 @@ export default class Ball {
       return;
     }
 
-    // TODO (paso 3.5): en movimiento, suma dx a x y dy a y.
+    // Paso 3.5: avanza según su velocidad
+    this.x += this.dx;
+    this.y += this.dy;
   }
 
   /**
@@ -96,13 +101,20 @@ export default class Ball {
       this.dx = Math.abs(this.dx);
     }
 
-    // TODO (paso 3.6): pared derecha. Igual que la izquierda pero con
-    //   CANVAS_WIDTH y forzando dx NEGATIVO.
-    // TODO (paso 3.7): techo. Fuerza dy POSITIVO (que baje).
-    //   ¿Por qué Math.abs() y no simplemente cambiar el signo? Lo preguntaremos.
-    // TODO (paso 3.8): suelo. No rebota: devuelve true si la pelota ha salido
-    //   entera por abajo (su parte de arriba ya está por debajo de CANVAS_HEIGHT).
-    return false; // ← cámbialo en el paso 3.8
+    // Paso 3.6: pared derecha → dx siempre negativo (hacia la izquierda)
+    if (this.x + this.radius >= CANVAS_WIDTH) {
+      this.x = CANVAS_WIDTH - this.radius;
+      this.dx = -Math.abs(this.dx);
+    }
+
+    // Paso 3.7: techo → dy siempre positivo (hacia abajo)
+    if (this.y - this.radius <= 0) {
+      this.y = this.radius;
+      this.dy = Math.abs(this.dy);
+    }
+
+    // Paso 3.8: suelo → no rebota; true si ya ha salido entera por abajo
+    return this.y - this.radius > CANVAS_HEIGHT;
   }
 
   /**
@@ -110,11 +122,16 @@ export default class Ball {
    * se normaliza el vector (dx, dy) y se multiplica por la nueva rapidez.
    */
   increaseSpeed() {
-    // TODO (paso 3.9): si speed ya es BALL_MAX_SPEED o más, sal.
-    // TODO (paso 3.10): suma BALL_SPEED_INCREMENT a speed sin pasar del máximo.
-    // TODO (paso 3.11): calcula el módulo actual con Math.hypot(dx, dy) y, si es
-    //   mayor que 0, reparte la nueva rapidez manteniendo la dirección:
-    //   dx = dx / módulo · speed      dy = dy / módulo · speed
+    // Paso 3.9: ya va al máximo
+    if (this.speed >= BALL_MAX_SPEED) return;
+    // Paso 3.10: un poco más rápida, sin pasarse
+    this.speed = Math.min(this.speed + BALL_SPEED_INCREMENT, BALL_MAX_SPEED);
+    // Paso 3.11: misma dirección, nueva rapidez (vector normalizado × speed)
+    const modulo = Math.hypot(this.dx, this.dy);
+    if (modulo > 0) {
+      this.dx = (this.dx / modulo) * this.speed;
+      this.dy = (this.dy / modulo) * this.speed;
+    }
   }
 
   /**

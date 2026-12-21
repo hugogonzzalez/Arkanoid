@@ -226,8 +226,11 @@ export default class Game {
 
     if (this.state === 'waiting') return;
 
-    // TODO (paso 3.12): si this.ball.checkWallCollision() devuelve true,
-    //   llama a this.handleBallLost() y sal de la función.
+    // Paso 3.12: rebotes en paredes y techo; si cae, se pierde una vida
+    if (this.ball.checkWallCollision()) {
+      this.handleBallLost();
+      return;
+    }
 
     // TODO (paso 5.10): comprueba el rebote con la paleta
     //   (CollisionDetector.checkPaddleCollision).
@@ -261,9 +264,18 @@ export default class Game {
    * la pelota vuelve a la paleta.
    */
   handleBallLost() {
-    // TODO (paso 3.13): resta una vida y avisa con this.callbacks.onLivesUpdate.
-    // TODO (paso 3.14): si no quedan vidas: estado 'finished' y
-    //   this.callbacks.onGameOver(). Si quedan: this.resetBall() y estado 'waiting'.
+    // Paso 3.13: una vida menos y se avisa a Vue
+    this.lives--;
+    this.callbacks.onLivesUpdate(this.lives);
+
+    // Paso 3.14: sin vidas se acaba; si quedan, la pelota vuelve a la paleta
+    if (this.lives <= 0) {
+      this.state = 'finished';
+      this.callbacks.onGameOver();
+    } else {
+      this.resetBall();
+      this.state = 'waiting';
+    }
   }
 
   /* ------------------------------------------------------------------ */
